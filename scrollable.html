@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Scrollable - Image Animation Demo</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    
+    <!-- GSAP and Lenis for smooth scrolling -->
+    <script src="./assets/gsap/gsap.min.js"></script>
+    <script src="./assets/gsap/ScrollTrigger.min.js"></script>
+    <script src="./assets/lenis/lenis.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #f6f3ec;
+            overflow-x: hidden;
+        }
+        
+        .hero-gallery {
+            position: relative;
+        }
+        
+        .hero-gallery__item {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .hero-gallery__image-wrapper {
+            position: relative;
+            overflow: hidden;
+            width: 60vw;
+            height: 60vh;
+            border-radius: 8px;
+        }
+        
+        .hero-gallery__image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: scale(1.2);
+        }
+        
+        .hero-gallery__track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        @media (max-width: 900px) {
+            .hero-gallery__image-wrapper {
+                width: 80vw;
+                height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-gallery">
+        <section class="hero-gallery__item" data-i="1">
+            <div class="hero-gallery__image-wrapper">
+                <div class="hero-gallery__track"></div>
+                <img 
+                    src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop" 
+                    alt="Mountain Landscape" 
+                    class="hero-gallery__image"
+                />
+            </div>
+        </section>
+        
+        <section class="hero-gallery__item" data-i="2">
+            <div class="hero-gallery__image-wrapper">
+                <div class="hero-gallery__track"></div>
+                <img 
+                    src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&h=600&fit=crop" 
+                    alt="City Skyline" 
+                    class="hero-gallery__image"
+                />
+            </div>
+        </section>
+        
+        <section class="hero-gallery__item" data-i="3">
+            <div class="hero-gallery__image-wrapper">
+                <div class="hero-gallery__track"></div>
+                <img 
+                    src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&h=600&fit=crop" 
+                    alt="Forest Path" 
+                    class="hero-gallery__image"
+                />
+            </div>
+        </section>
+        
+        <section class="hero-gallery__item" data-i="4">
+            <div class="hero-gallery__image-wrapper">
+                <div class="hero-gallery__track"></div>
+                <img 
+                    src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop" 
+                    alt="Mountain Landscape 2" 
+                    class="hero-gallery__image"
+                />
+            </div>
+        </section>
+        
+        <section class="hero-gallery__item" data-i="5">
+            <div class="hero-gallery__image-wrapper">
+                <div class="hero-gallery__track"></div>
+                <img 
+                    src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&h=600&fit=crop" 
+                    alt="City Skyline 2" 
+                    class="hero-gallery__image"
+                />
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Initialize Lenis for smooth scrolling
+        (function () {
+            window.lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smooth: true,
+            });
+
+            function raf(time) {
+                window.lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+
+            requestAnimationFrame(raf);
+        })();
+
+        // Main scroll-triggered image animations
+        (function () {
+            gsap.registerPlugin(ScrollTrigger);
+            
+            let els = document.querySelectorAll(".hero-gallery__track");
+            let i = 0;
+
+            els.forEach((el) => {
+                i++;
+                let section = document.querySelector('.hero-gallery__item[data-i="' + i + '"]');
+                
+                // Set initial clip-path state
+                gsap.set(el.parentElement.querySelector(".hero-gallery__image"), {
+                    clipPath: "inset(100% 0px 0%)",
+                });
+
+                const tl = gsap.timeline({
+                    scrollTrigger: {
+                        toggleActions: "play reverse play reverse",
+                        trigger: el,
+                        start: "top bottom",
+                        end: "bottom top",
+                        scrub: true,
+                        markers: false,
+                    },
+                });
+
+                // Animation sequence:
+                // 1. Reveal from top to center (clip-path: inset(100% 0px 0%) -> inset(0% 0px 0%))
+                // 2. Scale from 1.2 to 1
+                // 3. Hide from center to bottom (clip-path: inset(0% 0px 0%) -> inset(0% 0px 100%))
+                tl.fromTo(
+                    el.parentElement.querySelector(".hero-gallery__image"),
+                    { clipPath: "inset(100% 0px 0%)" },
+                    { clipPath: "inset(0% 0px 0%)", ease: "linear", duration: 0.5 }
+                )
+                .fromTo(
+                    el.parentElement.querySelector(".hero-gallery__image"),
+                    { scale: 1.2 },
+                    { scale: 1, duration: 1 },
+                    0
+                )
+                .fromTo(
+                    el.parentElement.querySelector(".hero-gallery__image"),
+                    { clipPath: "inset(0% 0px 0%)" },
+                    { clipPath: "inset(0% 0px 100%)", ease: "linear", duration: 0.5 },
+                    0.5
+                );
+            });
+
+            // Refresh ScrollTrigger and reset scroll position
+            ScrollTrigger.refresh();
+            window.scrollTo(0, document.body.scrollHeight);
+            setTimeout(function () {
+                window.scrollTo(0, 0);
+                ScrollTrigger.refresh();
+            }, 100);
+        })();
+    </script>
+</body>
+</html>
